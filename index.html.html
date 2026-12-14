@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SkillMatch — Find Your Project Team</title>
+<style>
+:root{--bg:#0b1020;--panel:#121a2e;--panel2:#18233c;--text:#f4f7ff;--muted:#aab5cc;--line:#283653;--accent:#8b7cff;--mint:#52e0bd;--pink:#ff8ab3}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,Segoe UI,Arial,sans-serif;background:radial-gradient(circle at 80% 0%,#25245a 0,transparent 32%),var(--bg);color:var(--text)}
+header{max-width:1120px;margin:auto;padding:24px 24px;display:flex;justify-content:space-between;align-items:center}
+.logo{font-weight:800;font-size:21px;letter-spacing:-.5px}.logo span{color:var(--mint)}
+nav{display:flex;gap:22px;align-items:center}nav a{color:var(--muted);text-decoration:none;font-size:14px}nav a:hover{color:white}
+.btn{border:0;border-radius:12px;padding:12px 17px;background:var(--accent);color:white;font-weight:700;cursor:pointer}.btn:hover{filter:brightness(1.12)}.btn.secondary{background:#263452;border:1px solid #3a4b70}
+main{max-width:1120px;margin:auto;padding:35px 24px 70px}
+.hero{display:grid;grid-template-columns:1.15fr .85fr;gap:40px;align-items:center;padding:54px 0 60px}
+.eyebrow{display:inline-block;color:var(--mint);font-size:12px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;background:#153b3a;padding:8px 11px;border-radius:30px}
+h1{font-size:clamp(40px,6vw,66px);line-height:1.04;letter-spacing:-2.5px;margin:20px 0}h1 em{font-style:normal;color:var(--mint)}
+.hero p{color:var(--muted);font-size:18px;line-height:1.65;max-width:590px}
+.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px}.note{font-size:12px;color:#8492ad;margin-top:18px}
+.preview{background:linear-gradient(145deg,#1d2948,#121a2e);border:1px solid #344365;border-radius:24px;padding:23px;box-shadow:0 25px 70px #0006;transform:rotate(1deg)}
+.preview-top{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;margin-bottom:18px}.match{display:flex;gap:13px;align-items:center;background:#202d4a;border:1px solid #354668;border-radius:16px;padding:14px;margin:10px 0}
+.avatar{width:43px;height:43px;border-radius:14px;display:grid;place-items:center;background:#5147a8;font-weight:800}.match:nth-child(3) .avatar{background:#167b70}.match:nth-child(4) .avatar{background:#9a5275}
+.match strong{display:block}.match small{color:var(--muted)}.score{margin-left:auto;color:var(--mint);font-weight:800;font-size:13px}
+.section-title{display:flex;justify-content:space-between;align-items:end;margin:20px 0}.section-title h2{font-size:30px;margin:0}.section-title p{color:var(--muted);margin:7px 0 0}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:23px;margin-top:20px}
+.controls{display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:12px;align-items:end}
+label{display:block;font-size:12px;color:var(--muted);margin-bottom:7px}input,select,textarea{width:100%;padding:12px 13px;background:#0c1426;border:1px solid #34415e;border-radius:11px;color:white;font:inherit;outline:none}input:focus,select:focus,textarea:focus{border-color:var(--accent)}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:18px}
+.person{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:19px}.person-head{display:flex;gap:12px;align-items:center}.person .avatar{width:48px;height:48px}.person h3{margin:0 0 4px;font-size:16px}.person .role{color:var(--muted);font-size:12px}.person p{color:#c3cce0;font-size:13px;line-height:1.5;min-height:40px}.tags{display:flex;flex-wrap:wrap;gap:7px}.tag{font-size:11px;color:#dcd8ff;background:#302c58;padding:6px 9px;border-radius:20px}.person-foot{display:flex;justify-content:space-between;align-items:center;margin-top:17px}.availability{font-size:11px;color:var(--mint)}
+.how{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.step{padding:20px;background:var(--panel);border:1px solid var(--line);border-radius:17px}.num{color:var(--mint);font-weight:900;font-size:13px}.step h3{margin:10px 0 7px}.step p{margin:0;color:var(--muted);font-size:13px;line-height:1.55}
+footer{border-top:1px solid var(--line);padding:25px;text-align:center;color:#7f8ca6;font-size:12px}
+.modal{display:none;position:fixed;inset:0;background:#050914d9;z-index:5;align-items:center;justify-content:center;padding:18px}.modal.show{display:flex}.modal-box{width:min(520px,100%);background:var(--panel2);border:1px solid #465579;border-radius:20px;padding:24px}.modal-box h2{margin-top:0}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.modal-box .full{grid-column:1/-1}.close{float:right;background:transparent;border:0;color:white;font-size:23px;cursor:pointer}
+#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#173c38;border:1px solid #3d9f8b;color:white;padding:12px 18px;border-radius:12px;display:none;z-index:8}
+@media(max-width:800px){.hero{grid-template-columns:1fr;padding-top:30px}.preview{transform:none}.cards{grid-template-columns:1fr 1fr}.controls{grid-template-columns:1fr 1fr}.how{grid-template-columns:1fr}nav{gap:12px}nav a{display:none}}
+@media(max-width:540px){main{padding:20px 16px 50px}header{padding:18px 16px}.cards{grid-template-columns:1fr}.controls,.formgrid{grid-template-columns:1fr}.modal-box .full{grid-column:auto}.section-title{display:block}.section-title .btn{margin-top:12px}h1{letter-spacing:-1.5px}}
+
+.login-screen{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:22px;background:radial-gradient(circle at 15% 15%,#28245e 0,transparent 35%),radial-gradient(circle at 90% 85%,#124a49 0,transparent 28%),#080d1b}
+.login-card{width:min(440px,100%);background:#121a2e;border:1px solid #354365;border-radius:24px;padding:30px;box-shadow:0 25px 80px #0009}
+.login-brand{font-size:23px;font-weight:850;letter-spacing:-.7px}.login-brand span{color:var(--mint)}
+.login-card h1{font-size:32px;letter-spacing:-1px;line-height:1.15;margin:27px 0 8px}
+.login-card>p{color:var(--muted);font-size:14px;line-height:1.55;margin:0 0 23px}
+.login-field{margin:15px 0}.login-field label{font-size:12px}.login-field input{padding:14px}
+.login-submit{width:100%;margin-top:9px;padding:14px}
+.login-foot{font-size:11px;color:#8492ad;text-align:center;margin-top:17px;line-height:1.5}
+.login-error{color:#ff9bb4;font-size:12px;min-height:17px;margin-top:8px}
+.login-demo{background:#1c2945;border:1px solid #354668;border-radius:12px;padding:12px;color:#c5d0e7;font-size:12px;margin-top:17px}
+.app-hidden{display:none!important}
+
+
+.register-link{display:block;text-align:center;margin-top:15px;color:var(--mint);font-size:13px;background:none;border:0;cursor:pointer;width:100%}
+#registerError{color:#ff9bb4;font-size:12px;min-height:17px;margin-top:8px}
+.auth-note{font-size:11px;color:#8492ad;line-height:1.5;margin-top:12px}
+</style>
+</head>
+<body>
+
+<div class="login-screen" id="loginScreen">
+ <div class="login-card">
+  <div class="login-brand">Skill<span>Match</span> ✦</div>
+  <h1>Welcome back.</h1>
+  <p>Sign in to discover students with complementary skills and build your next project team.</p>
+  <form id="loginForm">
+   <div class="login-field"><label for="loginEmail">Email address</label><input id="loginEmail" type="email" placeholder="student@example.com" autocomplete="username" required></div>
+   <div class="login-field"><label for="loginPassword">Password</label><input id="loginPassword" type="password" placeholder="Enter your password" autocomplete="current-password" required minlength="4"></div>
+   <button class="btn login-submit" type="submit">Sign in →</button>
+   <div class="login-error" id="loginError" aria-live="polite"></div>
+  </form>
+  <button class="register-link" type="button" onclick="openRegister()">New to SkillMatch? Create a student account</button>
+  <div class="login-demo">
+   <strong>Demo accounts for testing</strong>
+   <div style="margin-top:9px;display:grid;gap:8px">
+    <div><strong>Student account</strong><br>Email: <code>student@skillmatch.demo</code><br>Password: <code>Student@123</code></div>
+    <div style="border-top:1px solid #354668;padding-top:8px"><strong>Team leader account</strong><br>Email: <code>leader@skillmatch.demo</code><br>Password: <code>Leader@123</code></div>
+    <div style="border-top:1px solid #354668;padding-top:8px"><strong>Guest account</strong><br>Email: <code>guest@skillmatch.demo</code><br>Password: <code>Guest@123</code></div>
+   </div>
+   <button class="btn secondary" type="button" style="width:100%;margin-top:12px" onclick="fillDemo('student')">Use student demo login</button>
+  </div>
+  <div class="login-foot">Demo accounts remain available. New student accounts use Firebase when configured.</div>
+ </div>
+</div>
+
+
+<div class="modal" id="registerModal" role="dialog" aria-modal="true" aria-labelledby="registerTitle">
+ <div class="modal-box">
+  <button class="close" type="button" onclick="closeRegister()" aria-label="Close">×</button>
+  <h2 id="registerTitle">Create your SkillMatch account</h2>
+  <p style="color:var(--muted);font-size:13px">Register as a student and start discovering teammates. No admin approval is required.</p>
+  <form id="registerForm" class="formgrid">
+   <div class="full"><label for="rname">Full name</label><input id="rname" autocomplete="name" required maxlength="80" placeholder="Your full name"></div>
+   <div class="full"><label for="remail">College email</label><input id="remail" type="email" autocomplete="email" required placeholder="you@college.edu"></div>
+   <div><label for="rdept">Department</label><select id="rdept" required><option>CSE</option><option>IT</option><option>ECE</option><option>EEE</option><option>AI & DS</option><option>Other</option></select></div>
+   <div><label for="ryear">Year of study</label><select id="ryear" required><option value="1">1st year</option><option value="2">2nd year</option><option value="3">3rd year</option><option value="4">4th year</option></select></div>
+   <div class="full"><label for="rskills">Skills (comma separated)</label><input id="rskills" required maxlength="300" placeholder="Python, Web Development, UI/UX"></div>
+   <div class="full"><label for="rinterests">Project interests</label><input id="rinterests" maxlength="300" placeholder="AI, web apps, robotics..."></div>
+   <div><label for="rpassword">Password</label><input id="rpassword" type="password" autocomplete="new-password" minlength="8" required placeholder="At least 8 characters"></div>
+   <div><label for="rconfirm">Confirm password</label><input id="rconfirm" type="password" autocomplete="new-password" minlength="8" required placeholder="Repeat password"></div>
+   <div class="full"><button class="btn" id="registerSubmit" type="submit" style="width:100%">Create account →</button></div>
+  </form>
+  <div id="registerError" aria-live="polite"></div>
+  <div class="auth-note">New accounts receive the student role automatically. Admin privileges cannot be selected during registration. Firebase Authentication creates the account and Firestore stores the profile.</div>
+ </div>
+</div>
+
+<header id="appHeader" class="app-hidden">
+  <div class="logo">Skill<span>Match</span> ✦</div>
+  <nav><a href="#discover">Discover</a><a href="#how">How it works</a><a href="#join">Join the platform</a><button class="btn" onclick="openModal()">Create profile</button><button class="btn secondary" onclick="logout()">Log out</button></nav>
+</header>
+<main id="appMain" class="app-hidden">
+  <section class="hero">
+    <div>
+      <span class="eyebrow">Build better teams, together</span>
+      <h1>Find your people.<br><em>Build something</em><br>great.</h1>
+      <p>Stop searching randomly for project partners. SkillMatch helps students discover teammates with complementary skills for college projects, hackathons and workshops.</p>
+      <div class="actions"><button class="btn" onclick="document.querySelector('#discover').scrollIntoView({behavior:'smooth'})">Find teammates →</button><button class="btn secondary" onclick="openModal()">Create your profile</button></div>
+      <div class="note">Student collaboration platform · Sample profiles · New student registration</div>
+    </div>
+    <div class="preview">
+      <div class="preview-top"><span>YOUR TEAM SUGGESTIONS</span><span>● LIVE DEMO</span></div>
+      <div class="match"><div class="avatar">AS</div><div><strong>Ananya S.</strong><small>UI/UX Designer · CSE</small></div><div class="score">96% match</div></div>
+      <div class="match"><div class="avatar">RK</div><div><strong>Rahul K.</strong><small>Python Developer · IT</small></div><div class="score">92% match</div></div>
+      <div class="match"><div class="avatar">MP</div><div><strong>Meghana P.</strong><small>Presenter · ECE</small></div><div class="score">88% match</div></div>
+      <div style="color:#aab5cc;font-size:12px;margin-top:17px">Suggested because your skills complement one another.</div>
+    </div>
+  </section>
+
+  <section id="discover">
+    <div class="section-title"><div><h2>Discover teammates</h2><p>Filter sample student profiles by the skills your project needs.</p></div><button class="btn secondary" onclick="resetFilters()">Reset filters</button></div>
+    <div class="panel">
+      <div class="controls">
+        <div><label for="skill">Skill needed</label><select id="skill" onchange="renderPeople()"><option value="all">Any skill</option><option>Python</option><option>Web Development</option><option>UI/UX Design</option><option>Java</option><option>AI / ML</option><option>Presentation</option><option>Electronics</option></select></div>
+        <div><label for="dept">Department</label><select id="dept" onchange="renderPeople()"><option value="all">All departments</option><option>CSE</option><option>IT</option><option>ECE</option><option>EEE</option><option>AI & DS</option></select></div>
+        <div><label for="search">Search name or interest</label><input id="search" placeholder="e.g. design, robotics" oninput="renderPeople()"></div>
+        <button class="btn" onclick="renderPeople()">Search</button>
+      </div>
+    </div>
+    <div class="cards" id="people"></div>
+  </section>
+
+  <section id="how" style="padding-top:58px">
+    <div class="section-title"><div><h2>How SkillMatch works</h2><p>A simple path from an idea to a balanced team.</p></div></div>
+    <div class="how">
+      <div class="step"><div class="num">01 / CREATE</div><h3>Build your profile</h3><p>Add your department, skills, interests and the kind of projects you want to work on.</p></div>
+      <div class="step"><div class="num">02 / DISCOVER</div><h3>Find complementary skills</h3><p>Search for students who bring skills your team is missing, such as design, coding or presenting.</p></div>
+      <div class="step"><div class="num">03 / CONNECT</div><h3>Form your team</h3><p>Use the college-approved contact process to discuss ideas and decide whether to collaborate.</p></div>
+    </div>
+  </section>
+  <section id="join" class="panel" style="margin-top:45px;text-align:center;padding:34px">
+    <span class="eyebrow">Your next project starts here</span><h2 style="font-size:30px;margin:15px 0 8px">Bring your skills to the team.</h2>
+    <p style="color:var(--muted);margin:0 auto 20px;max-width:560px">Create a sample profile and see how a student skill-matching platform could work on campus.</p>
+    <button class="btn" onclick="openModal()">Create my student profile</button>
+  </section>
+</main>
+<footer id="appFooter" class="app-hidden">SkillMatch · Student project prototype · Demo data only</footer>
+
+<div class="modal" id="profileModal" role="dialog" aria-modal="true">
+ <div class="modal-box"><button class="close" onclick="closeModal()" aria-label="Close">×</button><h2>Create your profile</h2><p style="color:var(--muted);font-size:13px">This demo shows the profile flow. Details are not uploaded or saved to a server.</p>
+  <form id="profileForm" class="formgrid">
+   <div><label>Your name</label><input required id="pname" placeholder="Enter name"></div>
+   <div><label>Department</label><select id="pdept"><option>CSE</option><option>IT</option><option>ECE</option><option>EEE</option><option>AI & DS</option></select></div>
+   <div class="full"><label>Your skills (comma separated)</label><input required id="pskills" placeholder="Python, UI/UX, presentation"></div>
+   <div class="full"><label>Project interests</label><input id="pinterest" placeholder="AI, web apps, robotics..."></div>
+   <div class="full"><button class="btn" type="submit" style="width:100%">Preview profile</button></div>
+  </form>
+ </div>
+</div>
+<div id="toast"></div>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script>
+const firebaseConfig = {
+  apiKey: "YOUR_FIREBASE_API_KEY",
+  authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+  projectId: "YOUR_PROJECT_ID",
+  storageBucket: "YOUR_PROJECT_ID.appspot.com",
+  messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
+  appId: "YOUR_FIREBASE_APP_ID"
+};
+let firebaseReady = false;
+try {
+  if (window.firebase && firebaseConfig.apiKey !== "YOUR_FIREBASE_API_KEY" &&
+      firebaseConfig.projectId !== "YOUR_PROJECT_ID") {
+    if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+    firebaseReady = true;
+  }
+} catch (e) { console.error("Firebase setup:", e); }
+
+function openRegister(){ document.getElementById('registerError').textContent=''; document.getElementById('registerModal').classList.add('show'); }
+function closeRegister(){ document.getElementById('registerModal').classList.remove('show'); }
+document.getElementById('registerModal').addEventListener('click',e=>{if(e.target.id==='registerModal')closeRegister();});
+
+document.getElementById('registerForm').addEventListener('submit', async function(e){
+  e.preventDefault();
+  const error=document.getElementById('registerError');
+  const submit=document.getElementById('registerSubmit');
+  error.textContent='';
+  const name=document.getElementById('rname').value.trim();
+  const email=document.getElementById('remail').value.trim().toLowerCase();
+  const department=document.getElementById('rdept').value;
+  const year=Number(document.getElementById('ryear').value);
+  const skills=document.getElementById('rskills').value.split(',').map(x=>x.trim()).filter(Boolean);
+  const interests=document.getElementById('rinterests').value.trim();
+  const password=document.getElementById('rpassword').value;
+  const confirm=document.getElementById('rconfirm').value;
+  if(password.length<8){error.textContent='Password must contain at least 8 characters.';return;}
+  if(password!==confirm){error.textContent='Passwords do not match.';return;}
+  if(!firebaseReady){error.textContent='Firebase is not configured. Add your Firebase web-app config in firebaseConfig, enable Email/Password sign-in, and create Firestore.';return;}
+  submit.disabled=true; submit.textContent='Creating account...';
+  try{
+    const cred=await firebase.auth().createUserWithEmailAndPassword(email,password);
+    await cred.user.updateProfile({displayName:name});
+    await firebase.firestore().collection('users').doc(cred.user.uid).set({
+      uid:cred.user.uid,name,email,department,year,skills,interests,role:'student',
+      createdAt:firebase.firestore.FieldValue.serverTimestamp()
+    });
+    closeRegister();
+    document.getElementById('loginEmail').value=email;
+    document.getElementById('loginPassword').value='';
+    document.getElementById('loginError').textContent='Account created. Sign in with your new email and password.';
+    this.reset();
+    toast('Student account created successfully!');
+  }catch(err){
+    const map={'auth/email-already-in-use':'This email is already registered.','auth/invalid-email':'Enter a valid email address.','auth/weak-password':'Choose a stronger password.','auth/network-request-failed':'Network error. Try again.'};
+    error.textContent=map[err.code]||err.message||'Registration failed. Please try again.';
+  }finally{submit.disabled=false;submit.textContent='Create account →';}
+});
+
+const students=[
+{name:"Ananya S.",initials:"AS",dept:"CSE",role:"UI/UX Designer",skills:["UI/UX Design","Web Development"],about:"Enjoys turning project ideas into clean, easy-to-use interfaces.",interest:"Design systems, accessibility"},
+{name:"Rahul K.",initials:"RK",dept:"IT",role:"Python Developer",skills:["Python","AI / ML"],about:"Interested in building useful tools and working with data.",interest:"AI, automation"},
+{name:"Meghana P.",initials:"MP",dept:"ECE",role:"Presenter & Researcher",skills:["Presentation","Electronics"],about:"Can help with research, documentation and explaining ideas.",interest:"IoT, communication"},
+{name:"Arjun R.",initials:"AR",dept:"CSE",role:"Web Developer",skills:["Web Development","Java"],about:"Builds responsive front-end experiences for student projects.",interest:"Web apps, cloud"},
+{name:"Sana F.",initials:"SF",dept:"AI & DS",role:"ML Enthusiast",skills:["AI / ML","Python"],about:"Interested in experimenting with machine-learning project ideas.",interest:"Computer vision, data"},
+{name:"Kiran V.",initials:"KV",dept:"EEE",role:"Hardware Builder",skills:["Electronics","Presentation"],about:"Likes prototyping circuits and explaining technical concepts.",interest:"Embedded systems, IoT"}
+];
+function renderPeople(){
+ const skill=document.getElementById('skill').value,dept=document.getElementById('dept').value,q=document.getElementById('search').value.toLowerCase();
+ const filtered=students.filter(s=>(skill==='all'||s.skills.includes(skill))&&(dept==='all'||s.dept===dept)&&(`${s.name} ${s.role} ${s.interest} ${s.skills.join(' ')}`).toLowerCase().includes(q));
+ document.getElementById('people').innerHTML=filtered.length?filtered.map(s=>`<article class="person"><div class="person-head"><div class="avatar">${s.initials}</div><div><h3>${s.name}</h3><div class="role">${s.role} · ${s.dept}</div></div></div><p>${s.about}</p><div class="tags">${s.skills.map(x=>`<span class="tag">${x}</span>`).join('')}</div><div class="person-foot"><span class="availability">● Open to collaborate</span><button class="btn secondary" onclick="connect('${s.name}')">View interest</button></div></article>`).join(''):'<div class="panel" style="grid-column:1/-1;color:#aab5cc">No matching sample profiles. Try a different filter.</div>';
+}
+function resetFilters(){document.getElementById('skill').value='all';document.getElementById('dept').value='all';document.getElementById('search').value='';renderPeople()}
+function openModal(){document.getElementById('profileModal').classList.add('show')}
+function closeModal(){document.getElementById('profileModal').classList.remove('show')}
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.style.display='block';setTimeout(()=>t.style.display='none',2600)}
+function connect(name){toast('Demo: ' + name + ' is interested in collaboration.')}
+document.getElementById('profileForm').addEventListener('submit',e=>{e.preventDefault();const name=document.getElementById('pname').value.trim();const skills=document.getElementById('pskills').value.trim();closeModal();toast('Profile preview created for '+name+' · '+skills);e.target.reset()});
+document.getElementById('profileModal').addEventListener('click',e=>{if(e.target.id==='profileModal')closeModal()});
+
+
+function enterApp(message){
+  document.getElementById('loginScreen').classList.add('app-hidden');
+  ['appHeader','appMain','appFooter'].forEach(id=>document.getElementById(id).classList.remove('app-hidden'));
+  toast(message);
+}
+document.getElementById('loginForm').addEventListener('submit', async function(e){
+  e.preventDefault();
+  const email=document.getElementById('loginEmail').value.trim().toLowerCase();
+  const password=document.getElementById('loginPassword').value;
+  const error=document.getElementById('loginError');
+  const demo={'student@skillmatch.demo':'Student@123','leader@skillmatch.demo':'Leader@123','guest@skillmatch.demo':'Guest@123'};
+  if(demo[email]===password){error.textContent='';enterApp('Welcome to SkillMatch demo!');return;}
+  if(!firebaseReady){error.textContent='Demo login not recognized. Use a demo account, or configure Firebase to enable new student accounts.';return;}
+  try{
+    const cred=await firebase.auth().signInWithEmailAndPassword(email,password);
+    const doc=await firebase.firestore().collection('users').doc(cred.user.uid).get();
+    if(!doc.exists){await firebase.auth().signOut();error.textContent='Student profile not found. Please contact the administrator.';return;}
+    error.textContent='';enterApp('Welcome back to SkillMatch!');
+  }catch(err){
+    error.textContent=err.code==='auth/too-many-requests'?'Too many attempts. Try again later.':'Email or password is incorrect.';
+  }
+});
+
+function fillDemo(which){
+ const accounts={
+  student:['student@skillmatch.demo','Student@123'],
+  leader:['leader@skillmatch.demo','Leader@123'],
+  guest:['guest@skillmatch.demo','Guest@123']
+ };
+ const selected=accounts[which]||accounts.student;
+ document.getElementById('loginEmail').value=selected[0];
+ document.getElementById('loginPassword').value=selected[1];
+ document.getElementById('loginError').textContent='Demo credentials filled. Click Sign in.';
+}
+function logout(){
+ document.getElementById('loginScreen').classList.remove('app-hidden');
+ ['appHeader','appMain','appFooter'].forEach(id=>document.getElementById(id).classList.add('app-hidden'));
+ document.getElementById('loginForm').reset();
+ document.getElementById('loginError').textContent='';
+}
+
+renderPeople();
+</script>
+<!-- FIRESTORE RULES STARTER (publish in Firebase Console > Firestore > Rules):
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{userId} {
+      allow create: if request.auth != null && request.auth.uid == userId
+                    && request.resource.data.role == 'student';
+      allow read: if request.auth != null;
+      allow update: if request.auth != null && request.auth.uid == userId
+                    && request.resource.data.role == resource.data.role;
+      allow delete: if false;
+    }
+  }
+}
+Review and expand rules for other collections before production deployment.
+-->
+</body></html>
